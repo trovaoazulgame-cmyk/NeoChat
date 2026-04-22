@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Global</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"></script>
+</head>
+
+<body>
+
+<div class="chat">
+
+    <div class="topo">
+        <h2>🌍 Chat Global</h2>
+        <button onclick="sair()">Sair</button>
+    </div>
+
+    <div id="mensagens"></div>
+
+    <div class="input-area">
+        <input type="text" id="msg" placeholder="Digite uma mensagem">
+        <button onclick="enviar()">➤</button>
+    </div>
+
+</div>
+
+<script>
+// CONFIG FIREBASE
+const firebaseConfig = {
+    apiKey: "SUA_API",
+    authDomain: "SEU_DOMINIO",
+    databaseURL: "SEU_DB",
+    projectId: "SEU_ID",
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// pegar nome
+let user = localStorage.getItem("usuario");
+
+if(!user){
+    window.location.href = "index.html";
+}
+
+// sair
+function sair(){
+    localStorage.removeItem("usuario");
+    window.location.href = "index.html";
+}
+
+// enviar mensagem
+function enviar(){
+    let texto = document.getElementById("msg").value;
+
+    if(texto === "") return;
+
+    db.ref("chatGlobal").push({
+        nome: user,
+        texto: texto
+    });
+
+    document.getElementById("msg").value = "";
+}
+
+// carregar mensagens
+db.ref("chatGlobal").on("child_added", snapshot => {
+    let msg = snapshot.val();
+
+    let div = document.createElement("div");
+    div.classList.add("msg");
+
+    div.innerHTML = `<b>${msg.nome}:</b> ${msg.texto}`;
+
+    document.getElementById("mensagens").appendChild(div);
+
+    document.getElementById("mensagens").scrollTop =
+    document.getElementById("mensagens").scrollHeight;
+});
+</script>
+
+</body>
+</html>
